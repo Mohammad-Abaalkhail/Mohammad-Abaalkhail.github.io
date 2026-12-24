@@ -77,7 +77,7 @@ for (const box of $$('[data-tabs]')) {
     if (i === old) return;
     list.classList.add('moved');
     document.dispatchEvent(new CustomEvent('tabchange', { detail: { id: tabs[i].id.split('-')[0], i } }));
-    if (calm) return;
+    if (calm) { play(panels[i], [{ opacity: 0 }, { opacity: 1 }], 220); return; }
     $$('.gone', box).forEach((g) => g.remove());
     box.getAnimations({ subtree: true }).forEach((a) => { if (!(a instanceof CSSAnimation) && !(a instanceof CSSTransition)) a.cancel(); });
     if (panels[i].querySelector('.view')) turnScreen(panels[old], panels[i], dir); else rebuild(panels[i], dir);

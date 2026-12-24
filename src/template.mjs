@@ -135,7 +135,7 @@ export const page = (t, css, js, version) => {
 <html lang="${t.lang}" dir="${t.dir}">
 <head>
 ${headTags(t, css)}
-<script>try{document.createElement("canvas").getContext("webgl2")&&document.documentElement.classList.add("fx")}catch(e){}</script>
+<script>try{matchMedia("(prefers-reduced-motion: reduce)").matches||document.createElement("canvas").getContext("webgl2")&&document.documentElement.classList.add("fx")}catch(e){}</script>
 <script defer src="/assets/scene.js?v=${version}"></script>
 </head>
 <body id="top">

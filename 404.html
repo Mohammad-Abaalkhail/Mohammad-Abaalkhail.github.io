@@ -60,6 +60,7 @@ h2,.intro h3{font-size:clamp(38px,5.4vw,68px);letter-spacing:-.02em}
 .line{box-shadow:inset 0 0 0 1.5px currentColor}.line:hover{background:#0000001a}
 .btn:focus-visible{border-radius:26px}
 .top{position:sticky;top:0;z-index:10;background:var(--deep);color:#fff;padding-top:env(safe-area-inset-top,0)}
+.edge-line{position:fixed;inset:auto 0 0;height:5px;z-index:5;pointer-events:none}
 .roof{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .top{transition:color .25s}
 .top .wrap{position:relative;display:flex;align-items:center;min-height:64px;gap:clamp(4px,2vw,24px)}
@@ -89,7 +90,7 @@ h1 span{display:block}
 .device::before,.device::after{content:"";position:absolute;inset:50% auto auto 50%;width:760px;height:760px;margin:-380px;border-radius:50%;border:2px solid #ffffff1c;transform:translateZ(-40px);pointer-events:none}
 .device::after{width:1120px;height:1120px;margin:-560px}
 .demo{isolation:isolate}
-.screen{position:relative;height:100%;border-radius:38px;background:linear-gradient(#141b30,#1c1c3c 45%,#101424);color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 18px 20px;overflow:hidden;line-height:1.5}
+.screen{position:relative;transform:translateZ(1px);isolation:isolate;height:100%;border-radius:38px;background:linear-gradient(#141b30,#1c1c3c 45%,#101424);color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 18px 20px;overflow:hidden;line-height:1.5}
 .bar{align-self:stretch;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;padding-inline:14px;direction:ltr}
 .bar i{width:24px;height:11px;border-radius:4px;background:#3ddc6c}
 .chip{display:inline-flex;align-items:center;gap:6px;background:#ffffff1a;border-radius:14px;font-size:13px;padding:3px 12px;margin-top:clamp(14px,3svh,30px)}
@@ -303,7 +304,26 @@ html{scroll-behavior:smooth}
 .dock .hold.on>.pin{padding-bottom:74px}
 .dock>.tablist{gap:1px;padding:4px;top:calc(100svh - 64px);bottom:max(16px,env(safe-area-inset-bottom,0px))}.dock .tablist button{min-height:40px;padding:2px 11px;font-size:13.5px;white-space:nowrap}
 }
-.contact .rows{margin-top:clamp(14px,3vw,36px)}</style>
+.contact .rows{margin-top:clamp(14px,3vw,36px)}
+:root:not(.fx) .device{transform:none}
+:root:not(.fx) .slab{display:none}
+:root:not(.fx) .hader figure{max-width:940px}
+:root:not(.fx) .fan li{transition:none}
+@media(min-width:900px){
+:root:not(.fx) :is(.dawaee,.about,.contact) .open>div{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:72px}
+:root:not(.fx) .dawaee .open>div{align-items:end}
+:root:not(.fx) .side{margin:0}
+:root:not(.fx) .about .gpa{grid-column:2;grid-row:1/3;align-self:end;margin:0}
+:root:not(.fx) .contact .open>div{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto 1fr}
+:root:not(.fx) .contact .rows{grid-column:2;grid-row:1/3;margin:0}
+:root:not(.fx) .me7war .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:56px;align-items:center}
+:root:not(.fx) .me7war .hold{margin:0}
+:root:not(.fx) .me7war .fan li{flex-basis:clamp(112px,12.6vw,168px)}
+}
+:root:not(.fx) .hader figcaption{text-align:center}
+:root:not(.fx) .playhead{display:none}
+:root:not(.fx){scroll-padding-top:0}
+:root:not(.fx) .band{padding-top:clamp(108px,10vw,144px)}</style>
 </head>
 <body>
 <main class="lost"><div lang="en" dir="ltr"><h1>This page isn’t here</h1><p>The link may be old or mistyped.</p><a class="btn light" href="/">Go to the home page</a></div><div lang="ar" dir="rtl"><h2>الصفحة غير موجودة</h2><p>قد يكون الرابط قديماً أو مكتوباً بشكل خاطئ.</p><a class="btn light" href="/ar/">إلى الصفحة الرئيسية</a></div></main>

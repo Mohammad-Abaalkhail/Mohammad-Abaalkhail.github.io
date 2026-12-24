@@ -3,7 +3,11 @@
 // Plain WebGL2, no libraries. World units are CSS pixels: x right, y up, z towards you.
 {
 const root = document.documentElement;
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Without the `fx` class (set in the page head) there is no 3D and nothing is held or moved: the page is a calm,
+// ordinary one. That is what people who ask their device for less motion get, and browsers without WebGL2.
+let still = !root.classList.contains('fx');
+const less = matchMedia('(prefers-reduced-motion: reduce)'), lessAtStart = less.matches;
+less.addEventListener('change', () => { if (less.matches !== lessAtStart) location.reload(); });
 const rtl = document.dir === 'rtl' ? -1 : 1;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -61,11 +65,17 @@ if (!still && matchMedia('(hover: hover)').matches) {
 const bar = document.querySelector('.top'), roof = bar.querySelector('.roof');
 const chrome = document.querySelector('meta[name=theme-color]');
 const bands = [hero, ...document.querySelectorAll('.band')].map((el) => ({ el, bg: '', ink: '', at: 0 }));
-let worn = '', barH = 64;
-const tint = () => { for (const b of bands) { const s = getComputedStyle(b.el); b.bg = s.backgroundColor; b.ink = s.color; } worn = ''; };
+let worn = '', floorBg = '', barH = 64;
+const edgeLine = document.createElement('i');
+edgeLine.className = 'edge-line'; edgeLine.setAttribute('aria-hidden', 'true');
+document.body.append(edgeLine);
+const tint = () => { for (const b of bands) { const s = getComputedStyle(b.el); b.bg = s.backgroundColor; b.ink = s.color; } worn = floorBg = ''; };
 tint();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { tint(); requestAnimationFrame(still ? frame : () => {}); });
 const dress = () => {
+  // Safari colours the strip under its own buttons from what touches the bottom edge, so a thin line there wears the section's colour
+  const low = bands.filter((b) => b.at < H).pop() || bands[0];
+  if (low.bg !== floorBg) { floorBg = low.bg; document.body.style.backgroundColor = edgeLine.style.backgroundColor = floorBg; }
   const h = barH;
   let over = bands[0], next = null, cut = h;
   for (const b of bands) { if (b.at <= 0) over = b; else { if (b.at < h) { next = b; cut = Math.round(b.at * 2) / 2; } break; } }
@@ -238,7 +248,7 @@ const drawText = async (into, text, tall, front, behind) => {
 const sky = document.querySelector('.sky');
 const canvas = sky.querySelector('canvas');
 const open3d = (c) => c.getContext('webgl2', { alpha: true, antialias: true, depth: false, powerPreference: 'high-performance' });
-const gl = open3d(canvas);
+const gl = still ? null : open3d(canvas);
 const DEPTH = 1500;
 let draw = null, drawRoof = null;
 const live = new Float32Array(N * 7); // position, radius and colour of every bead, back to front
@@ -354,12 +364,12 @@ measure();
 const spanOf = (d) => { const a = d.spans[d.last0], b = d.spans[d.i], e = ease(d.m); return { cx: mix(a.cx, b.cx, e), cy: mix(a.cy, b.cy, e), w: mix(a.w, b.w, e), h: mix(a.h, b.h, e) }; };
 let rush = 0, kick = 0;
 const reshape = (d, dt) => {
-  const k = still ? 1 : 1 - Math.exp(-dt * 5);
+  const k = 1 - Math.exp(-dt * 5);
   d.base = mix(d.base, d.i === 0 || (d.n === 2 && d.i === 1) ? 1 : 0, k);
   d.second = mix(d.second, d.i === 1 ? 1 : 0, k);
   d.last = mix(d.last, d.i === 3 ? 1 : 0, k);
   if (d.m >= 1) return;
-  d.m = still ? 1 : Math.min(1, d.m + dt / 1.25);
+  d.m = Math.min(1, d.m + dt / 1.25);
   const s = shapes[d.n], a = d.from, b = d.list[d.i];
   for (let i = 0; i < N; i++) {
     const e = ease(d.m * 1.55 - hash[3][i] * 0.55), out = Math.sin(e * Math.PI) * 0.34;
@@ -373,7 +383,6 @@ document.addEventListener('tabchange', ({ detail }) => {
   const s = shapes[d.n];
   d.from = { pos: s.pos.slice(), rad: s.rad.slice(), col: s.col.slice() };
   d.last0 = d.i; d.i = detail.i; d.m = 0; kick = 1;
-  if (still) requestAnimationFrame(frame);
 });
 const LAST = stages.length - 1;
 let W = 0, H = 0, CH = 0, dpr = 1, T = 0, open = 0, dose = 1, before = 0, clock = 0, first = true;
@@ -404,10 +413,10 @@ const story = (y, dt) => {
     goal += y < t0 ? 0 : y < t1 ? 0.3 * (y - t0) / (t1 - t0) : y < t2 ? 0.3 + 0.38 * (y - t1) / (t2 - t1) : Math.min(1, 0.68 + 0.32 * (y - t2) / (t3 - t2));
   }
   const wide = clamp((y - when[1].a - 0.05 * when[1].len) / (0.38 * when[1].len));
-  const k = still || first ? 1 : 1 - Math.exp(-dt * 7);
-  T = still ? Math.round(goal) : mix(T, goal, k);
-  open = still ? (T >= 1 ? 1 : 0) : mix(open, wide, k);
-  dose = mix(dose, device.dataset.state === 'taken' && goal < 0.25 ? 0 : 1, still ? 1 : 1 - Math.exp(-dt * 5));
+  const k = first ? 1 : 1 - Math.exp(-dt * 7);
+  T = mix(T, goal, k);
+  open = mix(open, wide, k);
+  dose = mix(dose, device.dataset.state === 'taken' && goal < 0.25 ? 0 : 1, 1 - Math.exp(-dt * 5));
 
   const { hd, fx } = decks;
   reshape(hd, dt); reshape(fx, dt);
@@ -510,7 +519,7 @@ const frame = (now) => {
     const w = Math.round(ease(((y - a.top) / a.travel - WORDS[0]) / (WORDS[1] - WORDS[0])) * 500) / 500;
     if (w !== a.w) { a.el.style.setProperty('--w', w); a.w = w; }
   }
-  movers.forEach((m) => {
+  if (!still) movers.forEach((m) => {
     m.p = mix(m.p, clamp((through(actOf.get(m.el), y, H) - m.from) / (m.to - m.from)), k);
     const q = Math.round((1 - m.p) * 1000) / 1000;
     if (q !== m.set) { m.el.style.setProperty('--q', q); m.set = q; }
@@ -525,11 +534,13 @@ if (gl) {
     draw = setup(gl);
     const top = open3d(roof);
     if (top) drawRoof = setup(top);
-    Promise.all([drawText(letter, 'م', 0.92, '#e4d6ff', '#8f66f0'), drawText(title, rtl < 0 ? 'أبج' : 'Abc', 0.6, '#1d1700', '#6a3df0')]).then(() => { measure(); if (still) requestAnimationFrame(frame); }); } catch (e) { console.warn(e); }
-  canvas.addEventListener('webglcontextlost', () => { draw = null; root.classList.remove('fx'); });
-  roof.addEventListener('webglcontextlost', () => { drawRoof = null; });
+    Promise.all([drawText(letter, 'م', 0.92, '#e4d6ff', '#8f66f0'), drawText(title, rtl < 0 ? 'أبج' : 'Abc', 0.6, '#1d1700', '#6a3df0')]).then(measure); } catch (e) { console.warn(e); }
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); draw = null; });
+  canvas.addEventListener('webglcontextrestored', () => { draw = setup(gl); });
+  roof.addEventListener('webglcontextlost', (e) => { e.preventDefault(); drawRoof = null; });
+  roof.addEventListener('webglcontextrestored', () => { drawRoof = setup(open3d(roof)); });
 }
-if (!draw) root.classList.remove('fx');
+if (!draw) { still = true; root.classList.remove('fx'); }
 size();
 // the held scenes make the page longer, so go to the linked section again
 if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
