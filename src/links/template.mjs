@@ -26,7 +26,7 @@ export const linksPage = (t, css, version) => {
 <link rel="alternate" hreflang="ar" href="${site}/links/"><link rel="alternate" hreflang="en" href="${site}/links/en/">
 <link rel="icon" href="/assets/img/links-favicon-48.png?v=2" sizes="48x48" type="image/png"><link rel="icon" href="/assets/img/links-favicon-192.png?v=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/assets/img/links-apple-touch-icon.png?v=2">
 <meta property="og:type" content="profile"><meta property="og:title" content="${t.title}"><meta property="og:description" content="${t.description}">
-<meta property="og:url" content="${site}${t.path}"><meta property="og:locale" content="${t.locale}"><meta property="og:image" content="${site}/assets/img/og-links-${t.lang}.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${t.photo}">
+<meta property="og:url" content="${site}${t.path}"><meta property="og:locale" content="${t.locale}"><meta property="og:image" content="${site}/assets/img/og-links-${t.lang}.jpg?v=2"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${t.photo}">
 <meta name="twitter:card" content="summary_large_image">
 <script>try{document.createElement("canvas").getContext("webgl2")&&document.documentElement.classList.add("fx")}catch(e){}</script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/alexandria-${t.lang === 'ar' ? 'arabic' : 'latin'}-700-normal.woff2">
