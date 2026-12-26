@@ -283,7 +283,6 @@ pre{overflow-x:auto;background:#fff3cf;color:#1d1700;border-radius:14px;padding:
 .top nav{font-size:14px}.top nav a{padding-inline:7px}
 }
 @media(max-width:359px){.mark{display:none!important}}
-@media(prefers-reduced-motion:no-preference){
 html{scroll-behavior:smooth}
 .moved .glide{transition:transform .5s cubic-bezier(.3,1.3,.4,1),width .5s cubic-bezier(.3,1.3,.4,1)}
 .device[data-state=ringing] .ring{animation:ring 2.4s ease-out infinite}
@@ -295,7 +294,6 @@ html{scroll-behavior:smooth}
 @keyframes nudge{0%,70%,100%{transform:none}76%,88%{transform:rotate(-10deg) scale(1.06)}82%,94%{transform:rotate(10deg) scale(1.06)}}
 @keyframes talk{to{transform:translateY(-6px) scale(1.04)}}
 @keyframes play{to{transform:translateX(100%)}}
-}
 @media print{.top,.demo,.tablist,.copy{display:none}.panel{display:block!important}}
 .plugin .intro h3{font-size:clamp(31px,4.3vw,60px);white-space:nowrap}
 @media(max-width:899px){
@@ -328,8 +326,8 @@ html{scroll-behavior:smooth}
 :root:not(.fx){scroll-padding-top:0}
 :root:not(.fx) .band{padding-top:clamp(108px,10vw,144px)}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://mohammad-abaalkhail.github.io/#person","name":"Mohammad Ahmad Abaalkhail","alternateName":["محمد أحمد أباالخيل","Mohammad Abaalkhail"],"url":"https://mohammad-abaalkhail.github.io/","jobTitle":"بناء التطبيقات بمساعدة الذكاء الاصطناعي","address":{"@type":"PostalAddress","addressCountry":"KW"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Public Authority for Applied Education and Training (PAAET)"},"sameAs":["https://www.linkedin.com/in/mohammad-abaalkhail","https://github.com/Mohammad-Abaalkhail","https://mabaalkhail.carrd.co"]},{"@type":"ProfilePage","url":"https://mohammad-abaalkhail.github.io/ar/","inLanguage":"ar","name":"محمد أحمد أباالخيل | تطبيقات عربية بمساعدة الذكاء الاصطناعي","mainEntity":{"@id":"https://mohammad-abaalkhail.github.io/#person"}},{"@type":"MobileApplication","name":"Dawaee","alternateName":"دوائي","operatingSystem":"iOS 17.0 or later","applicationCategory":"MedicalApplication","url":"https://apps.apple.com/app/id6839890487","datePublished":"2026-12-01","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://mohammad-abaalkhail.github.io/#person"}}]}</script>
-<script>try{matchMedia("(prefers-reduced-motion: reduce)").matches||document.createElement("canvas").getContext("webgl2")&&document.documentElement.classList.add("fx")}catch(e){}</script>
-<script defer src="/assets/scene.js?v=68c5b2f4"></script>
+<script>try{document.createElement("canvas").getContext("webgl2")&&document.documentElement.classList.add("fx")}catch(e){}</script>
+<script defer src="/assets/scene.js?v=378040f6"></script>
 </head>
 <body id="top">
 <div class="sky" aria-hidden="true"><canvas></canvas></div>
@@ -502,7 +500,6 @@ call.addEventListener('click', (e) => { const b = e.target.closest('[data-go]');
 addEventListener('pagehide', () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); });
 
 // Tabs. Without this script every panel simply shows.
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const flow = document.dir === 'rtl' ? -1 : 1;
 const SOFT = 'cubic-bezier(.2,.8,.2,1)', TURN = 'cubic-bezier(.65,0,.2,1)';
 const play = (el, frames, duration, delay = 0, easing = SOFT) => el && el.animate(frames, { duration, delay, easing, fill: 'backwards' });
@@ -542,7 +539,6 @@ for (const box of $$('[data-tabs]')) {
     if (i === old) return;
     list.classList.add('moved');
     document.dispatchEvent(new CustomEvent('tabchange', { detail: { id: tabs[i].id.split('-')[0], i } }));
-    if (calm) { play(panels[i], [{ opacity: 0 }, { opacity: 1 }], 220); return; }
     $$('.gone', box).forEach((g) => g.remove());
     box.getAnimations({ subtree: true }).forEach((a) => { if (!(a instanceof CSSAnimation) && !(a instanceof CSSTransition)) a.cancel(); });
     if (panels[i].querySelector('.view')) turnScreen(panels[old], panels[i], dir); else rebuild(panels[i], dir);

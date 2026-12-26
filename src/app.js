@@ -37,7 +37,6 @@ call.addEventListener('click', (e) => { const b = e.target.closest('[data-go]');
 addEventListener('pagehide', () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); });
 
 // Tabs. Without this script every panel simply shows.
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const flow = document.dir === 'rtl' ? -1 : 1;
 const SOFT = 'cubic-bezier(.2,.8,.2,1)', TURN = 'cubic-bezier(.65,0,.2,1)';
 const play = (el, frames, duration, delay = 0, easing = SOFT) => el && el.animate(frames, { duration, delay, easing, fill: 'backwards' });
@@ -77,7 +76,6 @@ for (const box of $$('[data-tabs]')) {
     if (i === old) return;
     list.classList.add('moved');
     document.dispatchEvent(new CustomEvent('tabchange', { detail: { id: tabs[i].id.split('-')[0], i } }));
-    if (calm) { play(panels[i], [{ opacity: 0 }, { opacity: 1 }], 220); return; }
     $$('.gone', box).forEach((g) => g.remove());
     box.getAnimations({ subtree: true }).forEach((a) => { if (!(a instanceof CSSAnimation) && !(a instanceof CSSTransition)) a.cancel(); });
     if (panels[i].querySelector('.view')) turnScreen(panels[old], panels[i], dir); else rebuild(panels[i], dir);

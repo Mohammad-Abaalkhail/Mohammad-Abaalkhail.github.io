@@ -4,10 +4,9 @@
 {
 const root = document.documentElement;
 // Without the `fx` class (set in the page head) there is no 3D and nothing is held or moved: the page is a calm,
-// ordinary one. That is what people who ask their device for less motion get, and browsers without WebGL2.
+// ordinary one. Only browsers without WebGL2 get that. Reduce Motion does not change the page: the owner chose
+// to show everyone the same story.
 let still = !root.classList.contains('fx');
-const less = matchMedia('(prefers-reduced-motion: reduce)'), lessAtStart = less.matches;
-less.addEventListener('change', () => { if (less.matches !== lessAtStart) location.reload(); });
 const rtl = document.dir === 'rtl' ? -1 : 1;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a, b, t) => a + (b - a) * t;
