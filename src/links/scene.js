@@ -242,8 +242,9 @@ const layout = () => {
   // as large as fits, but the photo's lower edge always ends behind the button
   const need = tall + openBtn.offsetHeight * 0.6; G.s = Math.max(need / 940, Math.min(need / 790, (W * 0.68) / PIC.wide));
   G.R = Math.min((W / 2 - 6) / 1.23, G.s * 385); G.D = Math.max(G.R * 5.4, 600); G.icon = clamp(G.R * 0.36, 34, 100);
-  // the ring hangs so that its front icon sits just above the button
-  G.y = (H / 2 - (low - G.icon * 0.70 - 8)) * (1 - (G.R * Math.cos(TILT)) / G.D) + G.R * Math.sin(TILT);
+  // the ring hangs so that its front icon sits just above the button, with more air on a phone held upright
+  const air = W < 900 && H > W ? 18 : 8;
+  G.y = (H / 2 - (low - G.icon * 0.70 - air)) * (1 - (G.R * Math.cos(TILT)) / G.D) + G.R * Math.sin(TILT);
   G.face = H / 2 - (top + 4 + (PIC.face - PIC.head) * G.s);
   G.mist = [H / 2 - (low + openBtn.offsetHeight * 0.62), H / 2 - (low - tall * 0.16)];
   G.round = Math.min(W * 0.205, H * 0.15, 120);
@@ -380,9 +381,9 @@ const frame = (ms) => {
   const small = ease(p / 0.42), home = ease((p - 0.52) / 0.28), out = 1 - (1 - clamp(intro / 0.8)) ** 3;
 
   // turning
-  if (!held && p < 0.05 && clock - lastTouch > 9 && clock > nextAuto && !document.hidden) { aim = Math.round(aim) + 1; nextAuto = clock + 2.9; }
-  const idle = clock - lastTouch > 3; // by itself it glides; under a finger it snaps
-  speed += ((aim - turn) * (idle ? 13 : 58) - speed * (idle ? 6.4 : 11.5)) * dt; turn += speed * dt;
+  if (!held && p < 0.05 && clock - lastTouch > 9 && clock > nextAuto && !document.hidden) { aim = Math.round(aim) + 1; nextAuto = clock + 4.4; }
+  const idle = clock - lastTouch > 3; // by itself it glides, then rests with an icon exactly in the middle; under a finger it snaps
+  speed += ((aim - turn) * (idle ? 46 : 58) - speed * (idle ? 12 : 11.5)) * dt; turn += speed * dt;
   const f = near(turn);
   if (f !== front && intro > 1.05 && p < 0.04) { front = f; show(f); }
 
@@ -412,7 +413,7 @@ const frame = (ms) => {
 
   gl.enable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
   // where each icon is. The ring keeps turning while it closes in on the round picture
-  const R = mix(G.R, G.round * 1.92, small), lean = mix(TILT + ty * 0.10, 0.66, small), cy = mix(G.y, 0, small), sinL = Math.sin(lean), cosL = Math.cos(lean), roll2 = (tx * 0.10 - 0.04) * (1 - small);
+  const R = mix(G.R, G.round * 1.92, small), lean = mix(TILT + ty * 0.10, 0.66, small), cy = mix(G.y, 0, small), sinL = Math.sin(lean), cosL = Math.cos(lean), roll2 = tx * 0.10 * (1 - small);
   // a tapped icon: 0 where it was, 1 in the middle. If the page is still here after a while, it goes back
   if (launched >= 0) { // by the clock, not by frames, so a slow phone still gets there in time
     launchT = (performance.now() - launchAt) / 1000; if (holding) launchT = Math.min(launchT, BACK - 0.1);
@@ -421,6 +422,7 @@ const frame = (ms) => {
   const seats = items.map((it, i) => {
     let d = (i - turn) / N; d -= Math.round(d); d = d * flow + p * 0.55 * flow;
     const th = d * TAU, sn = Math.sin(th), c = Math.cos(th), near = (c + 1) / 2, bob = Math.sin(clock * 1.15 + i * 1.9);
+    const sway = bob * (1 - 0.8 * Math.max(0, c) ** 8); // the icon in front stands straight
     const born = outBack((intro - 0.5 - ((i * 4) % N) * 0.06) / 0.75), fly = ease((p - 0.50 - i * 0.02) / 0.26), arc = Math.sin(fly * Math.PI);
     // on the ring; at the start they burst out from behind the portrait
     const r = R * mix(0.2, 1, clamp(born)), X = r * sn, Y = cy - r * sinL * c + (1 - born) * (G.face - G.y) * 0.5 + bob * G.icon * 0.07;
@@ -433,8 +435,8 @@ const frame = (ms) => {
     x = mix(x, line.x, ease((fly - 0.25) / 0.75)); yy = mix(yy, ry, ease(fly * 1.4)); // spread out first, then line up
     z += arc * G.R * 0.9; size = mix(size, line.slot, fly) * (1 + hot[i] * 0.16) * mix(1, under(H / 2 - ry), fly);
     const live = 1 - ease((fly - 0.55) / 0.44); // they hold still as they land
-    let yaw = mix(sn * 0.75 + bob * 0.08, Math.sin(clock * 0.9 + i * 0.8) * 0.2 * live, fly) + spun[i] + (1 - clamp(born)) * 5 + fly * TAU * -flow + tx * 0.5 * live;
-    let pitch = -0.10 * c * (1 - fly) + (Math.sin(clock * 0.8 + i * 2.1) * 0.07 + ty * 0.4 + clamp(push * 0.02, -0.5, 0.5) * fly) * live, tilt = bob * 0.05 * (1 - fly);
+    let yaw = mix(sn * 0.75 + sway * 0.08, Math.sin(clock * 0.9 + i * 0.8) * 0.2 * live, fly) + spun[i] + (1 - clamp(born)) * 5 + fly * TAU * -flow + tx * 0.5 * live;
+    let pitch = -0.10 * c * (1 - fly) + (Math.sin(clock * 0.8 + i * 2.1) * 0.07 + ty * 0.4 + clamp(push * 0.02, -0.5, 0.5) * fly) * live, tilt = sway * 0.05 * (1 - fly);
     if (launched === i) { // straight to the middle of the screen, alone
       x = mix(x, 0, lift); yy = mix(yy, H / 2 - innerHeight * (items[i].a.dataset.copy ? 0.31 : 0.5), lift); z = mix(z, G.R * 1.3, lift); size = mix(size, Math.min(W, innerHeight) * 0.42, lift); yaw = mix(yaw, 0, lift) + lift * TAU; pitch *= 1 - lift; tilt *= 1 - lift;
     } else size *= 1 - lift;
