@@ -19,6 +19,26 @@ share.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(url); shareText.textContent = share.dataset.done; setTimeout(() => { shareText.textContent = shareLabel; }, 2000); } catch { prompt('', url); }
 });
 
+// A username to copy: it goes on the clipboard, and a note says what to do with it.
+const note = $('.note'), noteName = note.querySelector('strong'), noteTitle = note.querySelector('p');
+let noteFrom = null;
+const copyText = async (text) => {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* some in-app browsers refuse; try the old way */ }
+  const box = document.createElement('textarea'); box.value = text; box.style.cssText = 'position:fixed;opacity:0'; document.body.append(box); box.select();
+  try { return document.execCommand('copy'); } catch { return false; } finally { box.remove(); }
+};
+const closeNote = () => { if (note.hidden) return; note.hidden = true; root.classList.remove('launching'); document.dispatchEvent(new Event('noteclose')); noteFrom?.focus({ preventScroll: true }); noteFrom = null; };
+document.addEventListener('click', async (e) => {
+  const a = e.target.closest('a[data-copy]');
+  if (!a) { if (!note.hidden && !e.target.closest('.note a, .note strong')) closeNote(); return; }
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault(); noteFrom = a;
+  const ok = await copyText(a.dataset.copy);
+  noteTitle.textContent = ok ? note.dataset.done : note.dataset.failed; noteName.textContent = a.dataset.copy;
+  note.hidden = false; root.classList.add('launching'); note.querySelector('a').focus({ preventScroll: true });
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNote(); });
+
 const canvas = $('#sky'), me = $('.me');
 const gl = root.classList.contains('fx') ? canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' }) : null;
 const plain = () => { root.classList.remove('fx'); me.src = me.dataset.src; };
@@ -251,12 +271,12 @@ const worldNow = [0, 0, 0];
 const under = (y) => ease((y - 46) / 56); let shown = true;
 
 /* ---------- the icons: turning, dragging, choosing ---------- */
-let turn = 0, aim = 0, speed = 0, front = -1, held = false, moved = 0, lastTouch = -1e9, nextAuto = 4.6, hover = -1, launched = -1, launchT = 0;
+let turn = 0, aim = 0, speed = 0, front = -1, held = false, moved = 0, lastTouch = -1e9, nextAuto = 4.6, hover = -1, launched = -1, launchT = 0, launchAt = 0;
 const near = (q) => ((Math.round(q) % N) + N) % N;
-const links = items.map((it) => { const a = document.createElement('a'); a.href = it.a.href; a.tabIndex = -1; a.draggable = false; taps.append(a); return a; });
+const links = items.map((it) => { const a = document.createElement('a'); a.href = it.a.href; if (it.a.dataset.copy) a.dataset.copy = it.a.dataset.copy; a.tabIndex = -1; a.draggable = false; taps.append(a); return a; });
 const show = (i) => {
   const it = items[i];
-  openBtn.href = it.a.href;
+  openBtn.href = it.a.href; if (it.a.dataset.copy) openBtn.dataset.copy = it.a.dataset.copy; else delete openBtn.dataset.copy;
   const old = roll.cloneNode(true); roll.innerHTML = `<strong>${it.name}</strong><small>${it.sub}</small>`;
   roll.animate([{ opacity: 0, transform: 'translateY(60%) rotateX(-70deg)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.2,1)' });
   old.setAttribute('aria-hidden', 'true');
@@ -275,8 +295,26 @@ stage.addEventListener('dragstart', (e) => e.preventDefault());
 stage.addEventListener('click', (e) => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
 addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && scrollY < travel * 0.3 && !e.metaKey && !e.altKey && !e.ctrlKey) { aim = Math.round(aim) + d * flow; lastTouch = clock; } });
 
-// Opening a link: its icon flies at you while the browser loads it. The browser's own tap is left alone, so apps still open.
-const launch = (i, e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; launched = i; launchT = 0; const t = spots[i]; paint(items[i].world, items[i].ink, t.sx, t.sy, 0, 1.4); };
+const BACK = 5; // seconds until a link that did not open lets its icon go back
+const wait = $('.wait'), waitText = wait.firstElementChild; // the loading sign under the icon
+let lift = 0, holding = false; // holding: the note is open, so the icon waits above it
+const land = () => { launched = -1; launchT = lift = 0; holding = false; closeNote(); root.classList.remove('launching', 'opening'); waitText.textContent = ''; };
+document.addEventListener('noteclose', () => { if (holding) { holding = false; launchAt = performance.now() - BACK * 1000; } });
+// Opening a link: its icon flies to the middle of the screen, and only then does the link open.
+// The wait stays under a second: past that, iPhones no longer count it as the visitor's own tap and stop opening apps.
+const ARRIVE = 0.5, OPEN = 640;
+const launch = (i, e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  const { a, world, ink } = items[i], copies = !!a.dataset.copy;
+  if (!copies) {
+    e.preventDefault(); if (launched >= 0) return;
+    root.classList.add('opening'); waitText.textContent = wait.dataset.say;
+    const hint = document.createElement('link'); hint.rel = 'preconnect'; hint.href = new URL(a.href).origin; document.head.append(hint); // use the wait to get the next page ready
+    setTimeout(() => { if (launched === i) location.href = a.href; }, OPEN);
+  }
+  launched = i; launchAt = performance.now(); launchT = lift = 0; holding = copies; root.classList.add('launching');
+  paint(world, ink, spots[i].sx, spots[i].sy, 0, 1.4);
+};
 links.forEach((a, i) => a.addEventListener('click', (e) => launch(i, e)));
 openBtn.addEventListener('click', (e) => launch(front < 0 ? 0 : front, e));
 rows.forEach((a, i) => {
@@ -285,8 +323,8 @@ rows.forEach((a, i) => {
   a.addEventListener('pointerenter', enter); a.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') hover = -1; });
   a.addEventListener('focus', () => { if (a.matches(':focus-visible')) enter({}); }); a.addEventListener('blur', () => { hover = -1; });
 });
-addEventListener('pageshow', (e) => { if (e.persisted) { launched = -1; hover = -1; } });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) launched = -1; });
+addEventListener('pageshow', (e) => { if (e.persisted) { land(); hover = -1; } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) land(); });
 
 let mx = 0, my = 0, tx = 0, ty = 0;
 if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
@@ -375,6 +413,11 @@ const frame = (ms) => {
   gl.enable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
   // where each icon is. The ring keeps turning while it closes in on the round picture
   const R = mix(G.R, G.round * 1.92, small), lean = mix(TILT + ty * 0.10, 0.66, small), cy = mix(G.y, 0, small), sinL = Math.sin(lean), cosL = Math.cos(lean), roll2 = (tx * 0.10 - 0.04) * (1 - small);
+  // a tapped icon: 0 where it was, 1 in the middle. If the page is still here after a while, it goes back
+  if (launched >= 0) { // by the clock, not by frames, so a slow phone still gets there in time
+    launchT = (performance.now() - launchAt) / 1000; if (holding) launchT = Math.min(launchT, BACK - 0.1);
+    lift = launchT < BACK ? 1 - (1 - clamp(launchT / ARRIVE)) ** 3 : 1 - ease((launchT - BACK) / 0.4); if (launchT > BACK + 0.4) land();
+  }
   const seats = items.map((it, i) => {
     let d = (i - turn) / N; d -= Math.round(d); d = d * flow + p * 0.55 * flow;
     const th = d * TAU, sn = Math.sin(th), c = Math.cos(th), near = (c + 1) / 2, bob = Math.sin(clock * 1.15 + i * 1.9);
@@ -391,12 +434,13 @@ const frame = (ms) => {
     z += arc * G.R * 0.9; size = mix(size, line.slot, fly) * (1 + hot[i] * 0.16) * mix(1, under(H / 2 - ry), fly);
     const live = 1 - ease((fly - 0.55) / 0.44); // they hold still as they land
     let yaw = mix(sn * 0.75 + bob * 0.08, Math.sin(clock * 0.9 + i * 0.8) * 0.2 * live, fly) + spun[i] + (1 - clamp(born)) * 5 + fly * TAU * -flow + tx * 0.5 * live;
-    const pitch = -0.10 * c * (1 - fly) + (Math.sin(clock * 0.8 + i * 2.1) * 0.07 + ty * 0.4 + clamp(push * 0.02, -0.5, 0.5) * fly) * live, tilt = bob * 0.05 * (1 - fly);
-    if (launched === i) { launchT += dt; const e = ease(launchT / 0.55); size *= 1 + e * 5; z += e * G.D * 0.35; yaw += e * TAU; }
+    let pitch = -0.10 * c * (1 - fly) + (Math.sin(clock * 0.8 + i * 2.1) * 0.07 + ty * 0.4 + clamp(push * 0.02, -0.5, 0.5) * fly) * live, tilt = bob * 0.05 * (1 - fly);
+    if (launched === i) { // straight to the middle of the screen, alone
+      x = mix(x, 0, lift); yy = mix(yy, H / 2 - innerHeight * (items[i].a.dataset.copy ? 0.31 : 0.5), lift); z = mix(z, G.R * 1.3, lift); size = mix(size, Math.min(W, innerHeight) * 0.42, lift); yaw = mix(yaw, 0, lift) + lift * TAU; pitch *= 1 - lift; tilt *= 1 - lift;
+    } else size *= 1 - lift;
     const w = G.D / (G.D - z), s = spots[i]; s.sx = x; s.sy = yy; s.z = z;
-    return { i, x: x / w, y: yy / w, z, size: size / w / 2, full: size, yaw, pitch, tilt, sx: x, sy: yy, c, home: fly >= 1 && live <= 0, back: z < 0 && fly < 0.4 };
+    return { i, x: x / w, y: yy / w, z, size: size / w / 2, full: size, yaw, pitch, tilt, sx: x, sy: yy, c, home: fly >= 1 && live <= 0, back: z < 0 && fly < 0.4 && launched !== i };
   });
-  if (launched >= 0 && launchT > 1.6) { launched = -1; launchT = 0; }
   const icon1 = (s) => {
     const a = Math.cos(s.yaw), b = Math.sin(s.yaw), c = Math.cos(s.pitch), d = Math.sin(s.pitch), e = Math.cos(s.tilt), g = Math.sin(s.tilt);
     const X = [a, d * b, -c * b], Y = [0, c, d], Z = [b, -d * a, c * a]; // turn and nod, then lean
@@ -427,7 +471,7 @@ const frame = (ms) => {
     if (dark.length) gl.uniform4fv(u.uShade, dark.flatMap((s) => [s.sx + s.full * 0.08, s.sy - s.full * 0.2, Math.max(1, s.full * 0.62), 0.36 * ease(s.c * 1.6) * (1 - ease(sm * 2.5))]));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.DEPTH_TEST);
   };
-  if (!stills[N].on && Math.abs(py0) < H / 2 + PIC.h * scale) portrait(px0, py0, scale, out * mix(1, under(H / 2 - headY), home), small, crop);
+  if (!stills[N].on && Math.abs(py0) < H / 2 + PIC.h * scale) portrait(px0, py0, scale, out * mix(1, under(H / 2 - headY), home) * (1 - lift), small, crop);
   icons(flying, 1);
   use(P.splash); gl.bindVertexArray(empty); gl.depthMask(false); gl.uniform1f(u.uDpr, dpr);
   for (const s of splashes) { s.t += dt / 1.05; if (s.t < 1) { gl.uniform4f(u.uFrom, s.x, s.y, s.z, s.t); gl.uniform1f(u.uBig, s.big); gl.uniform3fv(u.uPaint, rgb(s.hex)); gl.drawArrays(gl.POINTS, 0, 34); } }

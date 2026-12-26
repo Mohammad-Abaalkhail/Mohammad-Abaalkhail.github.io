@@ -5,10 +5,12 @@ const arrow = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path fill
 const down = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>';
 const shareIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3.500m-4.500 4L12 3l4.500 4.500M6 11.500H5V21h14v-9.500h-1"/></svg>';
 
+const copyIcon = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" d="M9 9V5.500A1.500 1.500 0 0 1 10.500 4h8A1.500 1.500 0 0 1 20 5.500v8a1.500 1.500 0 0 1-1.500 1.500H15M5.500 9h8A1.500 1.500 0 0 1 15 10.500v8a1.500 1.500 0 0 1-1.500 1.500h-8A1.500 1.500 0 0 1 4 18.500v-8A1.500 1.500 0 0 1 5.500 9Z"/></svg>';
+
 const tile = (l) => `<i class="tile" style="background:linear-gradient(150deg,${l.tile.join(',')});color:${l.glyph}">${l.path ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor"${l.line ? ` stroke="${l.line}" stroke-width="1.200" stroke-linejoin="round" paint-order="stroke"` : ''} d="${l.path}"/></svg>` : '<b>م</b>'}</i>`;
 
-const row = (l) => `<li><a class="row" href="${l.href}" data-world="${l.world}" data-ink="${l.ink}" data-tile="${l.tile.join(' ')}" data-glyph="${l.glyph}"${l.line ? ` data-line="${l.line}"` : ''}>
-<span class="slot">${tile(l)}</span><span class="what"><strong>${l.name}</strong><small>${l.sub}</small></span>${arrow}</a></li>`;
+const row = (l) => `<li><a class="row" href="${l.href}" data-world="${l.world}" data-ink="${l.ink}" data-tile="${l.tile.join(' ')}" data-glyph="${l.glyph}"${l.copy ? ` data-copy="${l.copy}"` : ''}${l.line ? ` data-line="${l.line}"` : ''}>
+<span class="slot">${tile(l)}</span><span class="what"><strong>${l.name}</strong><small>${l.sub}</small></span>${l.copy ? copyIcon : arrow}</a></li>`;
 
 export const linksPage = (t, css, version) => {
   const first = t.links[0];
@@ -50,6 +52,8 @@ ${t.links.map(row).join('\n')}
 </ul></section>
 </main>
 <footer><p dir="ltr">@${handle}</p></footer>
+<div class="wait" role="status" data-say="${t.opening}"><span class="sr"></span></div>
+<div class="note" role="dialog" aria-modal="true" aria-labelledby="note-title" data-done="${t.note.done}" data-failed="${t.note.failed}" hidden><p id="note-title" aria-live="polite"></p><strong dir="ltr"></strong><p>${t.note.how}</p><a href="https://discord.com/channels/@me">${t.note.go}</a><button type="button">${t.note.back}</button></div>
 </body>
 </html>
 `;

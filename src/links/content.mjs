@@ -1,5 +1,6 @@
 // The links page (/links/): words, links and colours. Edit here, then run: node build.mjs
 // world: the colour the whole page turns when this link is in front. ink: the text colour on it.
+// copy: Discord has no link to a person's profile by name, so a tap copies this username and explains what to do with it.
 // tile: the colours of the 3D icon. glyph: the colour of the logo on it.
 
 const at = (s) => `<bdi dir="ltr">@${s}</bdi>`;
@@ -20,12 +21,12 @@ const logo = {
 const items = [
   { id: 'instagram', href: 'https://www.instagram.com/mabaalkhail.kw', name: 'Instagram', sub: [at('mabaalkhail.kw')], world: '#a3165f', ink: 'light', tile: ['#ffd76a', '#fb4f4c', '#d0269c', '#5b3fe0'], glyph: '#ffffff' },
   { id: 'site', href: { ar: 'https://mohammad-abaalkhail.github.io/ar/', en: 'https://mohammad-abaalkhail.github.io/' }, name: ['مشاريعي التقنية', 'My tech projects'], sub: ['دوائي وحاضر ومحور', 'Dawaee, Hader and Me7war'], world: '#0a5a58', ink: 'light', tile: ['#1fa889', '#0b5c50'], glyph: '#e4d6ff' },
-  { id: 'snapchat', href: 'https://www.snapchat.com/add/mabaalkhailkw', name: 'Snapchat', sub: [at('mabaalkhailkw')], world: '#f7cb0c', ink: 'dark', tile: ['#fffb3a', '#ffe500'], glyph: '#ffffff', line: '#141414' },
-  { id: 'x', href: 'https://x.com/mabaalkhail_kw', name: 'X', sub: [at('mabaalkhail_kw')], world: '#23262c', ink: 'light', tile: ['#2b2d31', '#050506'], glyph: '#ffffff' },
-  { id: 'whatsapp', href: 'https://api.whatsapp.com/send?phone=96599449496', name: 'WhatsApp', sub: ['راسلني مباشرة', 'Message me directly'], world: '#0a6a35', ink: 'light', tile: ['#4be87d', '#17b04c'], glyph: '#ffffff' },
+  { id: 'snapchat', href: 'https://www.snapchat.com/add/mabaalkhail.kw', name: 'Snapchat', sub: [at('mabaalkhail.kw')], world: '#f7cb0c', ink: 'dark', tile: ['#fffb3a', '#ffe500'], glyph: '#ffffff', line: '#141414' },
+  { id: 'x', href: 'https://x.com/mabaalkhailkw', name: 'X', sub: [at('mabaalkhailkw')], world: '#23262c', ink: 'light', tile: ['#2b2d31', '#050506'], glyph: '#ffffff' },
+  { id: 'whatsapp', href: 'https://api.whatsapp.com/send?phone=96551491114', name: 'WhatsApp', sub: ['راسلني مباشرة', 'Message me directly'], world: '#0a6a35', ink: 'light', tile: ['#4be87d', '#17b04c'], glyph: '#ffffff' },
   { id: 'threads', href: 'https://www.threads.com/@mabaalkhail.kw', name: 'Threads', sub: [at('mabaalkhail.kw')], world: '#b9aea2', ink: 'dark', tile: ['#ffffff', '#e4e1dc'], glyph: '#0b0b0c' },
   { id: 'tellonym', href: 'https://tellonym.me/mabaalkhail.kw', name: 'Tellonym', sub: ['أرسل لي رسالة مجهولة', 'Send me an anonymous message'], world: '#b91f45', ink: 'light', tile: ['#f2407a', '#e92f58'], glyph: '#ffffff' },
-  { id: 'discord', href: 'https://discord.com/users/1231657740214997053', name: 'Discord', sub: ['أرسل لي طلب صداقة', 'Send me a friend request'], world: '#3f49cf', ink: 'light', tile: ['#7b86ff', '#4b57e8'], glyph: '#ffffff' },
+  { id: 'discord', href: 'https://discord.com/channels/@me', copy: 'moha.abaalkhail', name: 'Discord', sub: [at('moha.abaalkhail')], world: '#3f49cf', ink: 'light', tile: ['#7b86ff', '#4b57e8'], glyph: '#ffffff' },
   { id: 'effectcraft', href: 'https://www.agensi.io/skills/effectcraft-video-arabic-caption-video-editing', name: 'Effectcraft-Video', sub: ['إضافة المونتاج على Agensi', 'Video editing on Agensi'], world: '#f79a1c', ink: 'dark', tile: ['#ffd257', '#ff9d1f'], glyph: '#1d1200' },
 ];
 
@@ -37,13 +38,15 @@ export const ar = {
   title: 'محمد أباالخيل | كل روابطي',
   description: 'كل روابط محمد أباالخيل في مكان واحد: إنستغرام، سناب شات، إكس، واتساب، ثريدز، ديسكورد، ومشاريعه التقنية.',
   first: 'محمد', last: 'أباالخيل', role: ['معلم متدرب', 'صانع دوائي'], photo: 'صورة محمد أباالخيل بالغترة والعقال',
-  open: 'افتح', all: 'كل الروابط', share: 'شارك', copied: 'انتسخ الرابط', links: list('ar'),
+  open: 'افتح', all: 'كل الروابط', share: 'شارك', copied: 'انتسخ الرابط', opening: 'جاري فتح الرابط',
+  note: { done: 'انتسخ اليوزر', failed: 'انسخ اليوزر', how: 'افتح ديسكورد، اختر «إضافة صديق» والصقه.', go: 'افتح ديسكورد', back: 'رجوع' }, links: list('ar'),
 };
 export const en = {
   lang: 'en', dir: 'ltr', path: '/links/en/', other: { path: '/links/', lang: 'ar', label: 'العربية' }, locale: 'en_US',
   title: 'Mohammad Abaalkhail | All my links',
   description: 'Every link for Mohammad Abaalkhail in one place: Instagram, Snapchat, X, WhatsApp, Threads, Discord and tech projects.',
   first: 'Mohammad', last: 'Abaalkhail', role: ['Trainee teacher', 'Maker of Dawaee'], photo: 'Mohammad Abaalkhail in a white ghutra and black agal',
-  open: 'Open', all: 'All my links', share: 'Share', copied: 'Link copied', links: list('en'),
+  open: 'Open', all: 'All my links', share: 'Share', copied: 'Link copied', opening: 'Opening the link',
+  note: { done: 'Username copied', failed: 'Copy the username', how: 'Open Discord, choose Add Friend and paste it.', go: 'Open Discord', back: 'Back' }, links: list('en'),
 };
 export const handle = 'MAbaalkhail.kw';

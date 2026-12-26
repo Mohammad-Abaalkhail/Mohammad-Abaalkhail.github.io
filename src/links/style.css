@@ -26,6 +26,9 @@ ul{list-style:none}
 .past .handle{opacity:1;translate:0 0}
 
 main{position:relative;z-index:2;overflow-x:clip}
+/* a link is opening: only its icon stays */
+main,.top,footer{transition:opacity .25s}
+.launching :is(main,.top,footer){opacity:0}
 .hero{height:215svh}
 .pin{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 58px) var(--gut) 10px;overflow:clip}
 h1{font-size:clamp(36px,10.600vw,56px);font-weight:700;line-height:1.25;letter-spacing:0;text-align:center;white-space:nowrap}
@@ -70,6 +73,18 @@ h1{font-size:clamp(36px,10.600vw,56px);font-weight:700;line-height:1.25;letter-s
 /* no 3D at rest: Safari draws a resting 3D layer at a lower sharpness */
 .slot{perspective:420px}
 .slot .still{transition:rotate .9s cubic-bezier(.3,1.2,.4,1),scale .4s}
+/* the loading sign: under the icon, whose size the scene sets to 42% of the shorter side */
+.wait{position:fixed;left:50%;top:calc(50vh + 21vmin + 34px);top:calc(50dvh + 21dvmin + 34px);z-index:20;width:42px;height:42px;margin-left:-21px;border-radius:50%;border:4px solid var(--ink);border-color:color-mix(in srgb,var(--ink) 28%,transparent);border-top-color:var(--ink);visibility:hidden;opacity:0;scale:.5;pointer-events:none}
+.opening .wait{visibility:visible;opacity:1;scale:1;transition:opacity .2s .34s,scale .35s .34s cubic-bezier(.2,.9,.2,1);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.note{position:fixed;inset:54svh 0 auto;z-index:20;display:grid;justify-items:center;gap:6px;padding-inline:var(--gut);text-align:center;animation:rise .45s .15s cubic-bezier(.2,.9,.2,1) both}
+.note[hidden]{display:none}
+.note p{font-size:17px}
+.note strong{font-size:clamp(25px,7.600vw,44px);line-height:1.350;-webkit-user-select:all;user-select:all}
+.note a{display:grid;place-items:center;min-height:54px;padding-inline:34px;margin-top:14px;border-radius:27px;background:var(--ink);color:var(--world);font-weight:700;font-size:18px}
+.note button{min-height:46px;padding-inline:24px;font-weight:700}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
 footer{position:relative;z-index:2;text-align:center;padding:36px var(--gut) calc(56px + env(safe-area-inset-bottom,0px));font-weight:700;font-size:clamp(24px,7vw,44px)}
 @media(hover:hover){.row:hover .still{rotate:y 360deg;scale:1.14}.row:hover .what{translate:calc(10px*var(--flow,1)) 0}.row:hover .go{translate:calc(10px*var(--flow,1)) 0}.open:hover{scale:1.03}}
 [dir=rtl]{--flow:-1}
@@ -99,6 +114,7 @@ h1{position:absolute;inset:17svh var(--gut) auto;display:flex;justify-content:sp
 }
 @media(max-height:520px) and (min-width:560px){
 .pin{padding-top:14px}.more{display:none}.role{font-size:15px}
+.note{top:53svh;grid-template-columns:auto auto;justify-content:center;gap:2px 12px}.note :is(p,strong){grid-column:1/-1;font-size:14.500px}.note strong{font-size:25px}.note a{min-height:46px;margin-top:6px;font-size:16px}.note button{margin-top:6px}
 .open{min-height:50px;padding-block:4px}.open strong{font-size:17px}.open small{font-size:13px}
 }
 
